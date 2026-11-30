@@ -48,13 +48,13 @@
 <ul>
 <li><strong>Start Unicast</strong>: the application starts the features associated to the GMAP Unicast Server role (Unicast Server, Media Control, Call Control, Volume Control).</li>
 <li><strong>Start Broadcast</strong>: the application starts the features associated to the GMAP Broadcast Sink role.</li>
-<li><strong>Audio Config</strong>: configure Audio device type of the GMAP Peripheral.</li>
 <li><strong>Clear Sec. DB</strong>: clear all the information of the bonded devices.</li>
 </ul></li>
 </ul></li>
 <li><strong>Start Unicast </strong>
 <ul>
 <li>Once “Start Unicast” in GMAP Peripheral is executed, the GMAP Peripheral starts advertising with a name displayed on the screen and wait for an incoming connection from a remote Unicast Client.</li>
+<li>The Peripheral advertises as Headphones and exposes stereo Front Left and Front Right audio locations for both Sink and Source ASEs; the mono analog mic is duplicated across the two Source channels.</li>
 <li>Using a device compatible with BLE Audio Unicast Client role (Smartphone supporting LE Audio Feature for example), connect to the GMAP Peripheral and perform Link-Up of available services.</li>
 <li>Once the Unicast Client is connected, it can start a streaming procedure to send audio to the GMAP Peripheral. High Quality Media unidirectional streams can be established, as well as conversational bidirectional streams</li>
 <li>Once connected to the Unicast Client, use the Right direction on the joystick to access the menu:
@@ -70,16 +70,6 @@
 <li>Select with the Joystick the Broadcast Source to synchronize to.</li>
 <li>Once the GMAP Peripheral is synchronized to the Broadcast Source and Audio Stream is received, Audio is available on Jack Connector.</li>
 <li>Once synchronization with the Broadcast Source is complete, using the Right direction on the joystick, local volume can be modified and Audio Sink can be stopped (Broadcast desynchronization).</li>
-</ul></li>
-<li><strong>Audio Config</strong>
-<ul>
-<li>Once “Audio Config” in GMAP Peripheral is executed, use the Joystck Up/Down direction to select one of the Audio device configuration:
-<ul>
-<li><strong>Headphone</strong></li>
-<li><strong>Earbud Right</strong></li>
-<li><strong>Earbud Left</strong></li>
-</ul></li>
-<li>Push Left direction on the joystick to validate the Audio Configuration</li>
 </ul></li>
 <li><strong>Clear Security Database</strong>
 <ul>

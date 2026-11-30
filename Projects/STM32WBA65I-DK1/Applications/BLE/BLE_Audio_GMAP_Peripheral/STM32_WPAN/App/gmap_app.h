@@ -306,7 +306,6 @@ typedef uint8_t audio_profile_t;
 #define AUDIO_PROFILE_NONE                      0x00u
 #define AUDIO_PROFILE_UNICAST                   0x01u
 #define AUDIO_PROFILE_BA                        0x02u
-#define AUDIO_PROFILE_CSIP                      0x04u
 #define AUDIO_PROFILE_CCP                       0x08u
 #define AUDIO_PROFILE_MCP                       0x10u
 #define AUDIO_PROFILE_VCP                       0x20u
@@ -496,10 +495,6 @@ typedef struct
 
   uint8_t                       NumOutputChannels;
 
-#if (APP_CSIP_ROLE_SET_MEMBER_SUPPORT)
-  uint8_t                       CSIPRank;
-#endif /* (APP_CSIP_ROLE_SET_MEMBER_SUPPORT) */
-
 #if ((APP_GMAP_ROLE & GMAP_ROLE_BROADCAST_GAME_RECEIVER) == GMAP_ROLE_BROADCAST_GAME_RECEIVER)
   APP_BNSK_Context_t            BSNK;
 #endif /*((APP_GMAP_ROLE & GMAP_ROLE_BROADCAST_GAME_RECEIVER) == GMAP_ROLE_BROADCAST_GAME_RECEIVER)*/
@@ -548,7 +543,7 @@ typedef struct
 
 /* Exported functions ---------------------------------------------*/
 tBleStatus APP_AUDIO_STACK_Init(void);
-void GMAPAPP_Init(uint8_t csip_config_id);
+tBleStatus GMAPAPP_Init(void);
 tBleStatus GMAPAPP_Linkup(uint16_t ConnHandle);
 uint8_t GMAPAPP_StartAdvertising(CAP_Announcement_t AnnouncementType,uint8_t EnableSolicitationRequest,
                                  uint16_t Appearance);
@@ -563,14 +558,6 @@ void GMAPAPP_CISConnected(uint16_t Conn_Handle);
 void GMAPAPP_LinkDisconnected(uint16_t Conn_Handle,uint8_t Reason);
 void GMAPAPP_ConfirmIndicationRequired(uint16_t Conn_Handle);
 void GMAPAPP_BondLost(uint16_t Conn_Handle);
-#if (APP_CSIP_ROLE_SET_MEMBER_SUPPORT == 1u)
-tBleStatus CSIPAPP_RegisterCSIS(uint8_t instance_id,
-                                uint8_t SIRK_OOB,
-                                uint8_t SIRK_type,
-                                uint8_t* SIRK,
-                                uint8_t size,
-                                uint8_t rank);
-#endif /*APP_CSIP_ROLE_SET_MEMBER_SUPPORT == 1u)*/
 uint8_t GMAPAPP_SyncToPA(uint8_t AdvSID, uint8_t *pAdvAddress, uint8_t AdvAddressType);
 uint8_t GMAPAPP_StartSink(void);
 uint8_t GMAPAPP_StopSink(void);

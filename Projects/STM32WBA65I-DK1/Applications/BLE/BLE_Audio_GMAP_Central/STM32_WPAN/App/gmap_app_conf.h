@@ -61,13 +61,13 @@ extern "C" {
 #define APP_MCP_ROLE_SERVER_SUPPORT                     (0u)
 #define APP_MCP_ROLE_CLIENT_SUPPORT                     (0u)
 
-#define APP_VCP_ROLE_CONTROLLER_SUPPORT                 (1u)
+#define APP_VCP_ROLE_CONTROLLER_SUPPORT                 (0u)
 #define APP_VCP_ROLE_RENDERER_SUPPORT                   (0u)
 
-#define APP_MICP_ROLE_CONTROLLER_SUPPORT                (1u)
+#define APP_MICP_ROLE_CONTROLLER_SUPPORT                (0u)
 #define APP_MICP_ROLE_DEVICE_SUPPORT                    (0u)
 
-#define APP_CSIP_ROLE_SET_COORDINATOR_SUPPORT           (1u)
+#define APP_CSIP_ROLE_SET_COORDINATOR_SUPPORT           (0u)
 #define APP_CSIP_ROLE_SET_MEMBER_SUPPORT                (0u)
 
 /**

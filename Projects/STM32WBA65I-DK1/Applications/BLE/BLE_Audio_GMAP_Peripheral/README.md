@@ -33,11 +33,11 @@ In order to make the program work:
   - After pressing the Right direction on the joystick, the user accesses a menu offering following actions:
     - __Start Unicast__: the application starts the features associated to the GMAP Unicast Server role (Unicast Server, Media Control, Call Control, Volume Control).
     - __Start Broadcast__: the application starts the features associated to the GMAP Broadcast Sink role.
-    - __Audio Config__: configure Audio device type of the GMAP Peripheral.
     - __Clear Sec. DB__: clear all the information of the bonded devices.
 
 - __Start Unicast __
   - Once "Start Unicast" in GMAP Peripheral is executed, the GMAP Peripheral starts advertising with a name displayed on the screen and wait for an incoming connection from a remote Unicast Client.
+  - The Peripheral advertises as Headphones and exposes stereo Front Left and Front Right audio locations for both Sink and Source ASEs; the mono analog mic is duplicated across the two Source channels.
   - Using a device compatible with BLE Audio Unicast Client role (Smartphone supporting LE Audio Feature for example), connect to the GMAP Peripheral and perform Link-Up of available services.
   - Once the Unicast Client is connected, it can start a streaming procedure to send audio to the GMAP Peripheral. High Quality Media unidirectional streams can be established, as well as conversational bidirectional streams
   - Once connected to the Unicast Client, use the Right direction on the joystick to access the menu:
@@ -50,14 +50,6 @@ In order to make the program work:
   - Select with the Joystick the Broadcast Source to synchronize to.
   - Once the GMAP Peripheral is synchronized to the Broadcast Source and Audio Stream is received, Audio is available on Jack Connector.
   - Once synchronization with the Broadcast Source is complete, using the Right direction on the joystick, local volume can be modified and Audio Sink can be stopped (Broadcast desynchronization).
-
-- __Audio Config__
-  - Once "Audio Config" in GMAP Peripheral is executed, use the Joystck Up/Down direction to select one of the Audio device configuration:
-    - __Headphone__
-    - __Earbud Right__
-    - __Earbud Left__
-
-  - Push Left direction on the joystick to validate the Audio Configuration
 
 - __Clear Security Database__
   - Once "Clear Sec. DB" in GMAP Peripheral is executed, all the information stored in Non-Volatile Memory related to bonded devices are removed.

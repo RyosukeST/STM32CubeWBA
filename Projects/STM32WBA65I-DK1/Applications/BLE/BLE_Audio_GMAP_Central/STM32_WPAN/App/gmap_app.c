@@ -117,7 +117,9 @@ typedef struct
                                                                         APP_MICP_CTLR_NUM_AIC_INSTANCES)
 #endif /* (APP_MICP_ROLE_CONTROLLER_SUPPORT == 1u) */
 
+#if (APP_CSIP_ROLE_SET_COORDINATOR_SUPPORT == 1u)
 #define BLE_CSIP_SET_COORDINATOR_DYN_ALLOC_SIZE         BLE_CSIP_SET_COORDINATOR_TOTAL_BUFFER_SIZE(CFG_BLE_NUM_LINK)
+#endif /* (APP_CSIP_ROLE_SET_COORDINATOR_SUPPORT == 1u) */
 
 /* Number of 64-bit words in NVM flash area */
 #define CFG_BLE_AUDIO_PLAT_NVM_MAX_SIZE         ((BLE_APP_AUDIO_NVM_ALLOC_SIZE/8) + 4u)
@@ -297,7 +299,9 @@ static uint32_t aCltrMemBuffer[DIVC(BLE_VCP_CTLR_DYN_ALLOC_SIZE,4)];
 #if (APP_MICP_ROLE_CONTROLLER_SUPPORT == 1)
 static uint32_t aMicCltrMemBuffer[DIVC(BLE_MICP_CTLR_DYN_ALLOC_SIZE,4)];
 #endif /*(APP_MICP_ROLE_CONTROLLER_SUPPORT == 1u)*/
+#if (APP_CSIP_ROLE_SET_COORDINATOR_SUPPORT == 1u)
 static uint32_t aSetCoordinatorMemBuffer[DIVC(BLE_CSIP_SET_COORDINATOR_DYN_ALLOC_SIZE,4)];
+#endif /* (APP_CSIP_ROLE_SET_COORDINATOR_SUPPORT == 1u) */
 
 /* Buffers allocation for LC3*/
 static uint32_t aLC3SessionMemBuffer[DIVC(CODEC_LC3_SESSION_DYN_ALLOC_SIZE,4)];
@@ -961,7 +965,7 @@ uint8_t GMAPAPP_StartStream(uint8_t QOSConfIdSink, uint8_t NumChannelSink, Audio
               num_chnls = 1u;
             }
 
-            pCodecConf->ChannelPerCIS = 1u;
+            pCodecConf->ChannelPerCIS = num_chnls;
           }
           else /* ((role & AUDIO_ROLE_SOURCE ) == AUDIO_ROLE_SOURCE)*/
           {
@@ -979,7 +983,7 @@ uint8_t GMAPAPP_StartStream(uint8_t QOSConfIdSink, uint8_t NumChannelSink, Audio
               num_chnls = 1u;
             }
 
-            pCodecConf->ChannelPerCIS = 1u;
+            pCodecConf->ChannelPerCIS = num_chnls;
           }
         }
 
@@ -1807,10 +1811,12 @@ static tBleStatus CAPAPP_Init(Audio_Role_t AudioRole)
   APP_MICP_Config.Controller.RamSize = BLE_MICP_CTLR_DYN_ALLOC_SIZE;
 #endif /* (APP_MICP_ROLE_CONTROLLER_SUPPORT == 1) */
 
+#if (APP_CSIP_ROLE_SET_COORDINATOR_SUPPORT == 1u)
   APP_CSIP_Config.Role |= CSIP_ROLE_SET_COORDINATOR;
   APP_CSIP_Config.MaxNumBleLinks = CFG_BLE_NUM_LINK;
   APP_CSIP_Config.Set_Coordinator_Config.pStartRamAddr = (uint8_t*)aSetCoordinatorMemBuffer;
   APP_CSIP_Config.Set_Coordinator_Config.RamSize = BLE_CSIP_SET_COORDINATOR_DYN_ALLOC_SIZE;
+#endif /* (APP_CSIP_ROLE_SET_COORDINATOR_SUPPORT == 1u) */
 
   status = CAP_Init(&APP_CAP_Config,
                     &APP_BAP_Config,
@@ -2489,6 +2495,7 @@ static void GMAPAPP_CAPNotification(CAP_Notification_Evt_t *pNotification)
       break;
     }
 
+#if (APP_MICP_ROLE_CONTROLLER_SUPPORT == 1u)
     case CAP_MICROPHONE_CTRL_LINKUP_EVT:
     {
       APP_ACL_Conn_t *p_conn;
@@ -2512,7 +2519,9 @@ static void GMAPAPP_CAPNotification(CAP_Notification_Evt_t *pNotification)
       }
       break;
     }
+#endif /* (APP_MICP_ROLE_CONTROLLER_SUPPORT == 1u) */
 
+#if (APP_VCP_ROLE_CONTROLLER_SUPPORT == 1u)
     case CAP_VOLUME_CTRL_LINKUP_EVT:
     {
       APP_ACL_Conn_t *p_conn;
@@ -2547,6 +2556,7 @@ static void GMAPAPP_CAPNotification(CAP_Notification_Evt_t *pNotification)
                    pNotification->Status);
       break;
     }
+#endif /* (APP_VCP_ROLE_CONTROLLER_SUPPORT == 1u) */
 
     case CAP_CSI_LINKUP_EVT:
     {

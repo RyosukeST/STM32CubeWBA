@@ -39,7 +39,6 @@ In order to make the program work:
 - __Start Unicast__
   - Once "Start Unicast" in GMAP Central is executed, the GMAP Central starts scanning of nearby Unicast Servers.
   - Select the Unicast Server you want to connect with the Right direction on the joystick. Pairing and Link-up are initiated automatically.
-  - If the remote GMAP Peripheral is a Set member of a Coordinated Set, the application starts discovery and linkup of the other Set members of a Coordinated Set (if CFG_BLE_NUM_LINK > 1 and APP_CSIP_AUTOMATIC_SET_MEMBERS_DISCOVERY = 1)
   - Once connected to the Unicast Server, use the Right direction on the joystick to access the menu:
     - __Select Audio Stream__: Access a submenu where you can :
       - "Game + Voice": starts a bidirectionnal Audio Stream with 32KHz stereo as Sink and 16KHz mono as Source.

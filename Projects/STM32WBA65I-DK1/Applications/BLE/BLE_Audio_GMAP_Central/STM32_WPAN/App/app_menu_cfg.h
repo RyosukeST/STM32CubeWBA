@@ -89,7 +89,9 @@ void Menu_AddUnicastServer(uint8_t *pAddress, uint8_t AddressType, char *pDevice
 /**
  * @brief Set Remote volume value
  */
+#if (APP_VCP_ROLE_CONTROLLER_SUPPORT == 1u)
 void Menu_SetRemoteVolume(uint8_t Volume);
+#endif /* (APP_VCP_ROLE_CONTROLLER_SUPPORT == 1u) */
 
 /**
  * @brief Set Local volume value
@@ -99,7 +101,9 @@ void Menu_SetLocalVolume(uint8_t Volume);
 /**
  * @brief Set Current Remote Microphone Mute Value
  */
+#if (APP_MICP_ROLE_CONTROLLER_SUPPORT == 1u)
 void Menu_SetRemoteMicMute(uint8_t Mute);
+#endif /* (APP_MICP_ROLE_CONTROLLER_SUPPORT == 1u) */
 
 /**
  * @brief Set Track Title

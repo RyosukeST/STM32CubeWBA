@@ -526,7 +526,7 @@ typedef enum
 
 #define CODEC_LC3_NUM_SESSION                   (2u)
 
-#define CODEC_LC3_NUM_ENCODER_CHANNEL           (1u)
+#define CODEC_LC3_NUM_ENCODER_CHANNEL           (2u)
 #define CODEC_LC3_NUM_DECODER_CHANNEL           (2u)
 
 #define CODEC_MNGR_INTR_NUM                     COMP_IRQn      /* Vector used for codec execution */

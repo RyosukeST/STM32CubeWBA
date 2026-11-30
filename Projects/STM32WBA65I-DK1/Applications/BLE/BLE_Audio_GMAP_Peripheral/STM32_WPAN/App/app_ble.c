@@ -395,9 +395,13 @@ void APP_BLE_Init(void)
 #if (CFG_LCD_SUPPORTED == 1)
   Menu_Config();
 #else
-  GMAPAPP_Init(0);
-  uint8_t lstatus = GMAPAPP_StartAdvertising(CAP_GENERAL_ANNOUNCEMENT, 0, GAP_APPEARANCE_HEADPHONES);
-  LOG_INFO_APP("GMAPAPP_StartAdvertising() returns status 0x%02X\n",lstatus);
+  uint8_t lstatus = GMAPAPP_Init();
+  LOG_INFO_APP("GMAPAPP_Init() returns status 0x%02X\n", lstatus);
+  if (lstatus == BLE_STATUS_SUCCESS)
+  {
+    lstatus = GMAPAPP_StartAdvertising(CAP_GENERAL_ANNOUNCEMENT, 0, GAP_APPEARANCE_HEADPHONES);
+    LOG_INFO_APP("GMAPAPP_StartAdvertising() returns status 0x%02X\n", lstatus);
+  }
 #endif /* (CFG_LCD_SUPPORTED == 1) */
 
   /* USER CODE END APP_BLE_Init_2 */
@@ -1575,7 +1579,7 @@ static void Ble_Hci_Gap_Gatt_Init(void)
   a_GapDeviceName[10] = Hex_To_Char(p_bd_addr[1] & 0x0F);
   a_GapDeviceName[11] = Hex_To_Char((p_bd_addr[0] & 0xF0) >> 4);
   a_GapDeviceName[12] = Hex_To_Char(p_bd_addr[0] & 0x0F);
-  a_appearance[0] = GAP_APPEARANCE_EARBUD;
+  a_appearance[0] = GAP_APPEARANCE_HEADPHONES;
 
   /* USER CODE END Role_Mngt */
 

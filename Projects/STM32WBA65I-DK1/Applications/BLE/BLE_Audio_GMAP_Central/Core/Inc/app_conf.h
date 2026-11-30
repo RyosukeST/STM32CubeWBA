@@ -138,7 +138,7 @@
  * Maximum number of simultaneous connections that the device will support.
  * This setting should not exceed the number of BLE connection supported by BLE host stack.
  */
-#define CFG_BLE_NUM_LINK            (2)
+#define CFG_BLE_NUM_LINK            (1)
 
 /**
  * Maximum number of simultaneous state machine supported by the LinkLayer, requirements are:

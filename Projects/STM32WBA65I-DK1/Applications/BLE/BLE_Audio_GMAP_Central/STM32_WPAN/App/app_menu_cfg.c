@@ -77,9 +77,13 @@ Menu_Content_Text_t connecting_text = {2, {"Connecting", "Device #0"}};
 Menu_Content_Text_t linkup_text = {2, {"Linking Up", "Device #0"}};
 Menu_Content_Text_t nostream_text = {3, {"Connected", "No Stream", ""}};
 Menu_Content_Text_t streaming_text = {2, {"Sink 48KHz", "Sink 48KHz"}};
+#if (APP_VCP_ROLE_CONTROLLER_SUPPORT == 1u)
 Menu_Content_Text_t rem_volume_text = {2, {"Remote Volume", ""}};
+#endif /* (APP_VCP_ROLE_CONTROLLER_SUPPORT == 1u) */
 Menu_Content_Text_t loc_volume_text = {2, {"Local Volume", ""}};
+#if (APP_MICP_ROLE_CONTROLLER_SUPPORT == 1u)
 Menu_Content_Text_t microphone_text = {2, {"Microphone", "IDLE"}};
+#endif /* (APP_MICP_ROLE_CONTROLLER_SUPPORT == 1u) */
 Menu_Content_Text_t broadcast_config_text = {2, {"Broadcast Source", "48_4_g"}};
 Menu_Content_Text_t broadcast_stream_text = {2, {"Broadcasting", "48KHz"}};
 
@@ -93,9 +97,13 @@ Menu_Page_t *p_nostream_menu;
 Menu_Page_t *p_streaming_menu;
 Menu_Page_t *p_control_menu;
 Menu_Page_t *p_audio_stream_menu;
+#if (APP_VCP_ROLE_CONTROLLER_SUPPORT == 1u)
 Menu_Page_t *p_rem_volume_control_menu;
+#endif /* (APP_VCP_ROLE_CONTROLLER_SUPPORT == 1u) */
 Menu_Page_t *p_loc_volume_control_menu;
+#if (APP_MICP_ROLE_CONTROLLER_SUPPORT == 1u)
 Menu_Page_t *p_microphone_control_menu;
+#endif /* (APP_MICP_ROLE_CONTROLLER_SUPPORT == 1u) */
 Menu_Page_t *p_config_menu;
 Menu_Page_t *p_broadcast_config_menu;
 Menu_Page_t *p_broadcast_stream_menu;
@@ -135,9 +143,11 @@ char *a_broadcast_conf_name[8] = {
 /* Private functions prototypes-----------------------------------------------*/
 static void Menu_Start_Scanning(void);
 static void Menu_Stop_Scanning(void);
+#if (APP_VCP_ROLE_CONTROLLER_SUPPORT == 1u)
 static void Menu_Remote_Volume_Up(void);
 static void Menu_Remote_Volume_Down(void);
 static void Menu_Remote_Volume_Mute(void);
+#endif /* (APP_VCP_ROLE_CONTROLLER_SUPPORT == 1u) */
 static void Menu_Local_Volume_Up(void);
 static void Menu_Local_Volume_Down(void);
 static void Menu_Local_Volume_Mute(void);
@@ -148,7 +158,9 @@ static void Menu_StartStreamGame(void);
 static void Menu_StartStreamVoice(void);
 static void Menu_StartStreamVoiceRec(void);
 static void Menu_StopStream(void);
+#if (APP_MICP_ROLE_CONTROLLER_SUPPORT == 1u)
 static void Menu_Microphone_Mute(void);
+#endif /* (APP_MICP_ROLE_CONTROLLER_SUPPORT == 1u) */
 static void Menu_ClearSecDB(void);
 static void Menu_Startup_TimerCallback(void *arg);
 static void Menu_Start_Broadcast(void);
@@ -172,9 +184,13 @@ void Menu_Config(void)
   Menu_Action_t stop_broadcast_action = {MENU_ACTION_MENU_PAGE|MENU_ACTION_CALLBACK, &return_menu_icon, &Menu_Stop_Broadcast, 0, 0};
 
   Menu_Action_t entry_menu_stream_action = {MENU_ACTION_MENU_PAGE, &access_menu_icon, 0, 0, 0};
+#if (APP_VCP_ROLE_CONTROLLER_SUPPORT == 1u)
   Menu_Action_t entry_menu_remote_volume_action = {MENU_ACTION_MENU_PAGE, &access_menu_icon, 0, 0, 0};
+#endif /* (APP_VCP_ROLE_CONTROLLER_SUPPORT == 1u) */
   Menu_Action_t entry_menu_local_volume_action = {MENU_ACTION_MENU_PAGE, &access_menu_icon, 0, 0, 0};
+#if (APP_MICP_ROLE_CONTROLLER_SUPPORT == 1u)
   Menu_Action_t entry_menu_microphone_action = {MENU_ACTION_MENU_PAGE, &access_menu_icon, 0, 0, 0};
+#endif /* (APP_MICP_ROLE_CONTROLLER_SUPPORT == 1u) */
   Menu_Action_t entry_menu_disconnect_action = {MENU_ACTION_CALLBACK, &access_menu_icon, &Menu_Disconnect, 0, 0};
 
   Menu_Action_t stream_start_game_voice_action = {MENU_ACTION_CALLBACK, &access_menu_icon, &Menu_StartStreamGameVoice, 0, 0};
@@ -183,15 +199,19 @@ void Menu_Config(void)
   Menu_Action_t stream_start_voice_rec_action = {MENU_ACTION_CALLBACK, &access_menu_icon, &Menu_StartStreamVoiceRec, 0, 0};
   Menu_Action_t stream_stop_action = {MENU_ACTION_CALLBACK, &access_menu_icon, &Menu_StopStream, 0, 0};
 
+#if (APP_VCP_ROLE_CONTROLLER_SUPPORT == 1u)
   Menu_Action_t rem_volume_control_up_action = {MENU_ACTION_CALLBACK, &volume_up_icon, &Menu_Remote_Volume_Up, 0, 0};
   Menu_Action_t rem_volume_control_down_action = {MENU_ACTION_CALLBACK, &volume_down_icon, &Menu_Remote_Volume_Down, 0, 0};
   Menu_Action_t rem_volume_control_right_action = {MENU_ACTION_CALLBACK, &volume_mute_icon, &Menu_Remote_Volume_Mute, 0, 0};
+#endif /* (APP_VCP_ROLE_CONTROLLER_SUPPORT == 1u) */
 
   Menu_Action_t loc_volume_control_up_action = {MENU_ACTION_CALLBACK, &volume_up_icon, &Menu_Local_Volume_Up, 0, 0};
   Menu_Action_t loc_volume_control_down_action = {MENU_ACTION_CALLBACK, &volume_down_icon, &Menu_Local_Volume_Down, 0, 0};
   Menu_Action_t loc_volume_control_right_action = {MENU_ACTION_CALLBACK, &volume_mute_icon, &Menu_Local_Volume_Mute, 0, 0};
 
+#if (APP_MICP_ROLE_CONTROLLER_SUPPORT == 1u)
   Menu_Action_t microphone_control_right_action = {MENU_ACTION_CALLBACK, &microphone_mute_icon, &Menu_Microphone_Mute, 0, 0};
+#endif /* (APP_MICP_ROLE_CONTROLLER_SUPPORT == 1u) */
 
   Menu_Action_t broadcast_conf_down_action = {MENU_ACTION_CALLBACK, &arrow_down_icon, &Menu_Broadcast_Conf_Down, 0, 0};
   Menu_Action_t start_broadcast_action = {MENU_ACTION_MENU_PAGE|MENU_ACTION_CALLBACK, &access_menu_icon, &Menu_Start_Broadcast, 0, 0};
@@ -210,9 +230,13 @@ void Menu_Config(void)
   p_nostream_menu = Menu_CreatePage(MENU_TYPE_CONTROL);
   p_streaming_menu = Menu_CreatePage(MENU_TYPE_CONTROL);
   p_control_menu = Menu_CreatePage(MENU_TYPE_LIST);
+#if (APP_VCP_ROLE_CONTROLLER_SUPPORT == 1u)
   p_rem_volume_control_menu = Menu_CreatePage(MENU_TYPE_CONTROL);
+#endif /* (APP_VCP_ROLE_CONTROLLER_SUPPORT == 1u) */
   p_loc_volume_control_menu = Menu_CreatePage(MENU_TYPE_CONTROL);
+#if (APP_MICP_ROLE_CONTROLLER_SUPPORT == 1u)
   p_microphone_control_menu = Menu_CreatePage(MENU_TYPE_CONTROL);
+#endif /* (APP_MICP_ROLE_CONTROLLER_SUPPORT == 1u) */
   p_devices_list_menu = Menu_CreatePage(MENU_TYPE_LIST);
   p_audio_stream_menu = Menu_CreatePage(MENU_TYPE_LIST);
   p_config_menu = Menu_CreatePage(MENU_TYPE_LIST);
@@ -223,9 +247,13 @@ void Menu_Config(void)
   access_config_menu_action.pPage = (struct Menu_Page_t*) p_config_menu;
   access_menu_action.pPage = (struct Menu_Page_t*) p_control_menu;
   entry_menu_stream_action.pPage = (struct Menu_Page_t*) p_audio_stream_menu;
+#if (APP_VCP_ROLE_CONTROLLER_SUPPORT == 1u)
   entry_menu_remote_volume_action.pPage = (struct Menu_Page_t*) p_rem_volume_control_menu;
+#endif /* (APP_VCP_ROLE_CONTROLLER_SUPPORT == 1u) */
   entry_menu_local_volume_action.pPage = (struct Menu_Page_t*) p_loc_volume_control_menu;
+#if (APP_MICP_ROLE_CONTROLLER_SUPPORT == 1u)
   entry_menu_microphone_action.pPage = (struct Menu_Page_t*) p_microphone_control_menu;
+#endif /* (APP_MICP_ROLE_CONTROLLER_SUPPORT == 1u) */
   config_broadcast_action.pPage = (struct Menu_Page_t*) p_broadcast_config_menu;
   start_broadcast_action.pPage = (struct Menu_Page_t*) p_broadcast_stream_menu;
 
@@ -243,9 +271,13 @@ void Menu_Config(void)
   Menu_SetLogo(p_stlogo_menu, &homelogo_icon);
 
   Menu_AddListEntry(p_control_menu, "Audio Stream...", entry_menu_stream_action);
+#if (APP_VCP_ROLE_CONTROLLER_SUPPORT == 1u)
   Menu_AddListEntry(p_control_menu, "Remote Volume...", entry_menu_remote_volume_action);
+#endif /* (APP_VCP_ROLE_CONTROLLER_SUPPORT == 1u) */
   Menu_AddListEntry(p_control_menu, "Local Volume...", entry_menu_local_volume_action);
+#if (APP_MICP_ROLE_CONTROLLER_SUPPORT == 1u)
   Menu_AddListEntry(p_control_menu, "Microphone...", entry_menu_microphone_action);
+#endif /* (APP_MICP_ROLE_CONTROLLER_SUPPORT == 1u) */
   Menu_AddListEntry(p_control_menu, "Disconnect", entry_menu_disconnect_action);
 
   Menu_AddListEntry(p_audio_stream_menu, "Game + Voice", stream_start_game_voice_action);
@@ -259,18 +291,22 @@ void Menu_Config(void)
   Menu_AddListEntry(p_config_menu, "Clear Sec. DB", clear_db_action);
   Menu_SetControlAction(p_devices_list_menu, MENU_DIRECTION_LEFT, stop_scanning_action);
 
+#if (APP_VCP_ROLE_CONTROLLER_SUPPORT == 1u)
   Menu_SetControlContent(p_rem_volume_control_menu, &rem_volume_text, 0);
   Menu_SetControlAction(p_rem_volume_control_menu, MENU_DIRECTION_UP, rem_volume_control_up_action);
   Menu_SetControlAction(p_rem_volume_control_menu, MENU_DIRECTION_DOWN, rem_volume_control_down_action);
   Menu_SetControlAction(p_rem_volume_control_menu, MENU_DIRECTION_RIGHT, rem_volume_control_right_action);
+#endif /* (APP_VCP_ROLE_CONTROLLER_SUPPORT == 1u) */
 
   Menu_SetControlContent(p_loc_volume_control_menu, &loc_volume_text, 0);
   Menu_SetControlAction(p_loc_volume_control_menu, MENU_DIRECTION_UP, loc_volume_control_up_action);
   Menu_SetControlAction(p_loc_volume_control_menu, MENU_DIRECTION_DOWN, loc_volume_control_down_action);
   Menu_SetControlAction(p_loc_volume_control_menu, MENU_DIRECTION_RIGHT, loc_volume_control_right_action);
 
+#if (APP_MICP_ROLE_CONTROLLER_SUPPORT == 1u)
   Menu_SetControlContent(p_microphone_control_menu,&microphone_text, 0);
   Menu_SetControlAction(p_microphone_control_menu, MENU_DIRECTION_RIGHT, microphone_control_right_action);
+#endif /* (APP_MICP_ROLE_CONTROLLER_SUPPORT == 1u) */
 
   Menu_SetControlContent(p_broadcast_config_menu, &broadcast_config_text, 0);
   Menu_SetControlAction(p_broadcast_config_menu, MENU_DIRECTION_DOWN, broadcast_conf_down_action);
@@ -420,12 +456,14 @@ void Menu_AddUnicastServer(uint8_t *pAddress, uint8_t AddressType, char *pDevice
 /**
  * @brief Set Remote volume value
  */
+#if (APP_VCP_ROLE_CONTROLLER_SUPPORT == 1u)
 void Menu_SetRemoteVolume(uint8_t Volume)
 {
   snprintf(nostream_text.Lines[nostream_text.NumLines - 1], MENU_CONTROL_MAX_LINE_LEN, "Volume: %d%%", (uint8_t) (((uint16_t) Volume)*100/255));
   snprintf(rem_volume_text.Lines[1], MENU_CONTROL_MAX_LINE_LEN, "%d%%", (uint8_t) (((uint16_t) Volume)*100/255));
   Menu_Print();
 }
+#endif /* (APP_VCP_ROLE_CONTROLLER_SUPPORT == 1u) */
 
 /**
  * @brief Set Local volume value
@@ -439,6 +477,7 @@ void Menu_SetLocalVolume(uint8_t Volume)
 /**
  * @brief Set Current Remote Microphone Mute Value
  */
+#if (APP_MICP_ROLE_CONTROLLER_SUPPORT == 1u)
 void Menu_SetRemoteMicMute(uint8_t Mute)
 {
   if (Mute == 1u)
@@ -451,6 +490,7 @@ void Menu_SetRemoteMicMute(uint8_t Mute)
   }
   Menu_Print();
 }
+#endif /* (APP_MICP_ROLE_CONTROLLER_SUPPORT == 1u) */
 
 /**
  * @brief Set Profiles Linked Up
@@ -458,8 +498,12 @@ void Menu_SetRemoteMicMute(uint8_t Mute)
 void Menu_SetProfilesLinked(audio_profile_t Profiles)
 {
   char bap_string[5] = "";
+#if (APP_VCP_ROLE_CONTROLLER_SUPPORT == 1u)
   char vcp_string[5] = "";
+#endif /* (APP_VCP_ROLE_CONTROLLER_SUPPORT == 1u) */
+#if (APP_MICP_ROLE_CONTROLLER_SUPPORT == 1u)
   char micp_string[6] = "";
+#endif /* (APP_MICP_ROLE_CONTROLLER_SUPPORT == 1u) */
   if (Profiles != 0 && linkup_text.NumLines == 2)
   {
     snprintf(linkup_text.Lines[2], MENU_CONTROL_MAX_LINE_LEN, "%s", linkup_text.Lines[1]);
@@ -477,16 +521,31 @@ void Menu_SetProfilesLinked(audio_profile_t Profiles)
     {
       snprintf(bap_string, 5, " BAP");
     }
+#if (APP_VCP_ROLE_CONTROLLER_SUPPORT == 1u)
     if (Profiles & AUDIO_PROFILE_VCP)
     {
       snprintf(vcp_string, 5, " VCP");
     }
+#endif /* (APP_VCP_ROLE_CONTROLLER_SUPPORT == 1u) */
+#if (APP_MICP_ROLE_CONTROLLER_SUPPORT == 1u)
     if (Profiles & AUDIO_PROFILE_MICP)
     {
       snprintf(micp_string, 6, " MICP");
     }
+#endif /* (APP_MICP_ROLE_CONTROLLER_SUPPORT == 1u) */
+#if (APP_VCP_ROLE_CONTROLLER_SUPPORT == 1u) && (APP_MICP_ROLE_CONTROLLER_SUPPORT == 1u)
     snprintf(linkup_text.Lines[1], MENU_CONTROL_MAX_LINE_LEN, "%s%s%s", bap_string, vcp_string, micp_string);
     snprintf(nostream_text.Lines[1], MENU_CONTROL_MAX_LINE_LEN, "%s%s%s", bap_string, vcp_string, micp_string);
+#elif (APP_VCP_ROLE_CONTROLLER_SUPPORT == 1u)
+    snprintf(linkup_text.Lines[1], MENU_CONTROL_MAX_LINE_LEN, "%s%s", bap_string, vcp_string);
+    snprintf(nostream_text.Lines[1], MENU_CONTROL_MAX_LINE_LEN, "%s%s", bap_string, vcp_string);
+#elif (APP_MICP_ROLE_CONTROLLER_SUPPORT == 1u)
+    snprintf(linkup_text.Lines[1], MENU_CONTROL_MAX_LINE_LEN, "%s%s", bap_string, micp_string);
+    snprintf(nostream_text.Lines[1], MENU_CONTROL_MAX_LINE_LEN, "%s%s", bap_string, micp_string);
+#else
+    snprintf(linkup_text.Lines[1], MENU_CONTROL_MAX_LINE_LEN, "%s", bap_string);
+    snprintf(nostream_text.Lines[1], MENU_CONTROL_MAX_LINE_LEN, "%s", bap_string);
+#endif
   }
   Menu_Print();
 }
@@ -520,6 +579,7 @@ static void Menu_Stop_Scanning(void)
 /**
  * @brief Remote Volume Up Callback
  */
+#if (APP_VCP_ROLE_CONTROLLER_SUPPORT == 1u)
 static void Menu_Remote_Volume_Up(void)
 {
   LOG_INFO_APP("[APP_MENU_CONF] Volume+\n");
@@ -543,6 +603,7 @@ static void Menu_Remote_Volume_Mute(void)
   LOG_INFO_APP("[APP_MENU_CONF] Volume Mute\n");
   GMAPAPP_RemoteToggleMute();
 }
+#endif /* (APP_VCP_ROLE_CONTROLLER_SUPPORT == 1u) */
 
 /**
  * @brief Local Volume Up Callback
@@ -574,11 +635,13 @@ static void Menu_Local_Volume_Mute(void)
 /**
  * @brief Mute Microphone Callback
  */
+#if (APP_MICP_ROLE_CONTROLLER_SUPPORT == 1u)
 static void Menu_Microphone_Mute(void)
 {
   LOG_INFO_APP("[APP_MENU_CONF] Microphone Mute\n");
   GMAPAPP_RemoteToggleMicMute();
 }
+#endif /* (APP_MICP_ROLE_CONTROLLER_SUPPORT == 1u) */
 
 /**
  * @brief Disconnect Callback

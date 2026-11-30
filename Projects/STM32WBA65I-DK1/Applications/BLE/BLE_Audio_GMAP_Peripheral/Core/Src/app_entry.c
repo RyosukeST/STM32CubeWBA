@@ -874,6 +874,7 @@ void MX_AudioInit(Audio_Role_t role,
   BSP_I2C_CLK_ENABLE();
 
   audio_conf.Device = AUDIO_IN_DEVICE_ANALOG_MIC;
+  /* The analog mic is mono; gmap_app.c duplicates samples for stereo LC3 source streams. */
   audio_conf.ChannelsNbr = 1;
   channel_at_src = 1;
 

@@ -52,7 +52,6 @@ extern "C" {
 #define APP_GMAP_BGR_FEATURE                            (BGR_FEATURES_MULTISINK_SUPPORT \
                                                          | BGR_FEATURES_MULTIPLEX_SUPPORT)
 
-#define GAP_APPEARANCE_EARBUD                           (0x0941u)
 #define GAP_APPEARANCE_HEADPHONES                       (0x0943u)
 
 #if ((APP_GMAP_ROLE & GMAP_ROLE_UNICAST_GAME_TERMINAL) != 0)
@@ -84,7 +83,7 @@ extern "C" {
 #define APP_MICP_ROLE_DEVICE_SUPPORT                    (1u)
 
 #define APP_CSIP_ROLE_SET_COORDINATOR_SUPPORT           (0u)
-#define APP_CSIP_ROLE_SET_MEMBER_SUPPORT                (1u)
+#define APP_CSIP_ROLE_SET_MEMBER_SUPPORT                (0u)
 
 /**
  * Maximum Number of Bonded Devices to store in Non-Volatile Memory
@@ -229,7 +228,7 @@ extern "C" {
 
 #if ((APP_AUDIO_ROLE & AUDIO_ROLE_SOURCE) == AUDIO_ROLE_SOURCE)
 #define APP_NUM_SRC_ASE                         (1u)    /* Number of Source ASEs to register */
-#define APP_MAX_CHANNEL_PER_SRC_ASE             (1u)    /* Maximum number of channels per Source ASE */
+#define APP_MAX_CHANNEL_PER_SRC_ASE             (2u)    /* Maximum number of channels per Source ASE */
 #else
 #define APP_NUM_SRC_ASE                         (0u)    /* Number of Source ASEs to register */
 #define APP_MAX_CHANNEL_PER_SRC_ASE             (0u)    /* Maximum number of channels per Source ASE */
@@ -287,20 +286,7 @@ extern "C" {
 #define APP_MICP_DEV_AIC_DESCRIPTION_LENGTH             (0u)
 #endif /* (APP_MICP_ROLE_DEVICE_SUPPORT == 1u) */
 
-/**
- * Coordinated Set Profile Settings
- */
-#if (APP_CSIP_ROLE_SET_MEMBER_SUPPORT == 1u)
-#define APP_CSIP_SET_MEMBER_SIZE                        (2u)
-#define APP_CSIP_SET_MEMBER_NUM_INSTANCES               (1u)
-#if (CFG_TEST_VALIDATION == 1u)
-#define APP_SIRK                                        "SIRK_TESTVAL_GMA"
-#else
-#define APP_SIRK                                        "STM32WBA_GMASIRK"
-#endif /*(CFG_TEST_VALIDATION == 1u)*/
-#else /*(APP_CSIP_ROLE_SET_MEMBER_SUPPORT == 0u)*/
 #define APP_CSIP_SET_MEMBER_NUM_INSTANCES               (0u)
-#endif /* (APP_CSIP_ROLE_SET_MEMBER_SUPPORT == 1u) */
 
 /**
  * Maximum number of Services that can be stored in the GATT database.

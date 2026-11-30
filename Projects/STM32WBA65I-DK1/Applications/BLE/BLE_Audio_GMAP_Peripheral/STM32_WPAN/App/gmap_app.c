@@ -65,11 +65,13 @@ typedef struct
  */
 #define CODEC_POOL_SUB_SIZE                     CODEC_MAX_BAND <= CODEC_SSWB ? (480u) : (960u)
 
-/* Audio in and out buffers used by the BSP
+/* Codec sample buffers
  * (max LC3 frame len (Freq, 10ms)) x (Max Channels Number (mono vs stereo)) x 2 (double buffer configuration)
  */
-#define SAI_SRC_MAX_BUFF_SIZE                   (CODEC_MAX_BAND <= CODEC_SSWB ? 240 : 480)*CODEC_LC3_NUM_ENCODER_CHANNEL*2
+#define CODEC_SRC_MAX_BUFF_SIZE                 (CODEC_MAX_BAND <= CODEC_SSWB ? 240 : 480)*CODEC_LC3_NUM_ENCODER_CHANNEL*2
 #define SAI_SNK_MAX_BUFF_SIZE                   (CODEC_MAX_BAND <= CODEC_SSWB ? 240 : 480)*CODEC_LC3_NUM_DECODER_CHANNEL*2
+/* The analog microphone capture is mono and double-buffered. */
+#define SAI_SRC_CAPTURE_MAX_BUFF_SIZE           (CODEC_MAX_BAND <= CODEC_SSWB ? 240 : 480)*2
 
 /* Buffers used by the LC3 codec */
 #define CODEC_LC3_SESSION_DYN_ALLOC_SIZE \
@@ -314,12 +316,13 @@ static uint32_t aLC3StackMemBuffer[DIVC(CODEC_LC3_STACK_DYN_ALLOC_SIZE,4)];
 
 static uint8_t aCodecPacketsMemory[MAX_CHANNEL][CODEC_POOL_SUB_SIZE];
 
-/* In and Out audio buffers sized for an LC3 frame (double buffer, 16 bits per sample) */
-#if (SAI_SRC_MAX_BUFF_SIZE != 0)
-static uint16_t aSrcBuff[SAI_SRC_MAX_BUFF_SIZE] __attribute__((aligned));
+/* Codec sample buffers sized for an LC3 frame (double buffer, 16 bits per sample) */
+#if (CODEC_SRC_MAX_BUFF_SIZE != 0)
+static uint16_t aSrcBuff[CODEC_SRC_MAX_BUFF_SIZE] __attribute__((aligned));
 #else
 static uint16_t *aSrcBuff = NULL;
-#endif /*(SAI_SRC_MAX_BUFF_SIZE != 0)*/
+#endif /*(CODEC_SRC_MAX_BUFF_SIZE != 0)*/
+static uint16_t aSrcCaptureBuff[SAI_SRC_CAPTURE_MAX_BUFF_SIZE] __attribute__((aligned));
 #if (SAI_SNK_MAX_BUFF_SIZE != 0)
 static uint16_t aSnkBuff[SAI_SNK_MAX_BUFF_SIZE] __attribute__((aligned));
 #else
@@ -360,6 +363,8 @@ uint32_t aAPP_BroadcastCode[4u] = {0x00000000, 0x00000000, 0x00000000, 0x0000000
 extern uint32_t Source_frame_size;
 extern uint32_t Sink_frame_size;
 
+static uint8_t SrcChannelCount = 1u;
+
 const CombinedFreqParameters APP_CombinedFrequencyTable[9][9] =
              /*                         8KHz                         16KHz                                    24 KHz                          32 KHz                                   48KHz       */
              {{{0, 0, 0}, {0, 0, 0},                    {0, 0, 0}, {0, 0, 0},                    {0, 0, 0}, {0, 0, 0},                    {0, 0, 0},                    {0, 0, 0}, {0, 0, 0}}, \
@@ -374,7 +379,7 @@ const CombinedFreqParameters APP_CombinedFrequencyTable[9][9] =
               };
 
 /* Private functions prototypes-----------------------------------------------*/
-static tBleStatus CAPAPP_Init(Audio_Role_t AudioRole, uint8_t csip_config_id);
+static tBleStatus CAPAPP_Init(Audio_Role_t AudioRole);
 static tBleStatus GMAPAPP_GMAPInit(GMAP_Role_t Role);
 static void GMAPAPP_CAPNotification(CAP_Notification_Evt_t *pNotification);
 static APP_ACL_Conn_t *APP_GetACLConn(uint16_t ConnHandle);
@@ -461,40 +466,36 @@ tBleStatus APP_AUDIO_STACK_Init(void)
   return status;
 }
 
-void GMAPAPP_Init(uint8_t csip_config_id)
+tBleStatus GMAPAPP_Init(void)
 {
   tBleStatus status;
 
-#if (APP_CSIP_ROLE_SET_MEMBER_SUPPORT == 0u)
-  if ( csip_config_id > 0u)
+  status = SetGapAppearance(GAP_APPEARANCE_HEADPHONES);
+  if (status != BLE_STATUS_SUCCESS)
   {
-    return HCI_UNSUPPORTED_FEATURE_OR_PARAMETER_VALUE_ERR_CODE;
-  }
-#endif /* (APP_CSIP_ROLE_SET_MEMBER_SUPPORT == 0u) */
-
-  /* Set correct appearance in GAP Database */
-  if (csip_config_id == 0)
-  {
-    status = SetGapAppearance(GAP_APPEARANCE_HEADPHONES);
-  }
-  else
-  {
-    status = SetGapAppearance(GAP_APPEARANCE_EARBUD);
+    LOG_INFO_APP("SetGapAppearance() returns status 0x%02X\n", status);
+    return status;
   }
 
   /* Init CAP Acceptor with Unicast Server */
-  status = CAPAPP_Init(APP_AUDIO_ROLE,csip_config_id);
+  status = CAPAPP_Init(APP_AUDIO_ROLE);
   LOG_INFO_APP("CAPAPP_Init() returns status 0x%02X\n", status);
-  if (status == BLE_STATUS_SUCCESS)
+  if (status != BLE_STATUS_SUCCESS)
   {
-    /* Initialize the GMAP layer*/
-    status = GMAPAPP_GMAPInit(APP_GMAP_ROLE);
-    LOG_INFO_APP("GMAPAPP_GMAPInit() with role 0x%02X returns status 0x%02X\n", APP_GMAP_ROLE, status);
+    return status;
   }
-  UNUSED(status);
+
+  /* Initialize the GMAP layer*/
+  status = GMAPAPP_GMAPInit(APP_GMAP_ROLE);
+  LOG_INFO_APP("GMAPAPP_GMAPInit() with role 0x%02X returns status 0x%02X\n", APP_GMAP_ROLE, status);
+  if (status != BLE_STATUS_SUCCESS)
+  {
+    return status;
+  }
 
   Set_Volume(Volume);
   Menu_SetVolume(Volume);
+  return status;
 }
 
 tBleStatus GMAPAPP_Linkup(uint16_t ConnHandle)
@@ -889,42 +890,52 @@ void CODEC_NotifyDataReady(uint16_t conn_handle, void* decoded_data, uint8_t cha
 }
 #endif /* (ACTIVATE_FAKE_STEREO == 1u) */
 
-void APP_NotifyRxAudioCplt(uint16_t AudioFrameSize)
+static void APP_QueueSourceAudioFrame(uint16_t AudioFrameSize, uint8_t buffer_half)
 {
+  uint16_t source_samples = AudioFrameSize / 2u;
+  uint32_t input_offset = (uint32_t)buffer_half * source_samples;
+  uint32_t output_offset = input_offset * SrcChannelCount;
+  uint16_t sample_index;
+  uint8_t channel;
   uint8_t i;
 
-  if (MicMute == 1)
+  if ((SrcChannelCount == 0u) || (SrcChannelCount > CODEC_LC3_NUM_ENCODER_CHANNEL))
   {
-    /* Invalidate Rx data if microphone is mute */
-    MEMSET(&aSrcBuff[0] + Source_frame_size/2, 0, Source_frame_size);
+    return;
   }
 
-  for (i = 0; i< APP_MAX_NUM_CIS; i++)
+  if (MicMute == 1u)
+  {
+    MEMSET(&aSrcCaptureBuff[input_offset], 0, (uint32_t)source_samples * sizeof(aSrcCaptureBuff[0]));
+  }
+
+  /* The board has a mono analog mic; replicate it for a negotiated stereo stream. */
+  for (sample_index = 0u; sample_index < source_samples; sample_index++)
+  {
+    for (channel = 0u; channel < SrcChannelCount; channel++)
+    {
+      aSrcBuff[output_offset + (uint32_t)sample_index * SrcChannelCount + channel] =
+          aSrcCaptureBuff[input_offset + sample_index];
+    }
+  }
+
+  for (i = 0; i < APP_MAX_NUM_CIS; i++)
   {
     if (GMAPAPP_Context.cis_src_handle[i] != 0xFFFFu)
     {
-      CODEC_SendData(GMAPAPP_Context.cis_src_handle[i], 1, &aSrcBuff[0] + AudioFrameSize/2 + i);
+      CODEC_SendData(GMAPAPP_Context.cis_src_handle[i], 1, &aSrcBuff[output_offset + i]);
     }
   }
 }
 
+void APP_NotifyRxAudioCplt(uint16_t AudioFrameSize)
+{
+  APP_QueueSourceAudioFrame(AudioFrameSize, 1u);
+}
+
 void APP_NotifyRxAudioHalfCplt(void)
 {
-  uint8_t i;
-
-  if (MicMute == 1)
-  {
-    /* Invalidate Rx data if microphone is mute */
-    MEMSET(&aSrcBuff[0], 0, Source_frame_size);
-  }
-
-  for (i = 0; i< APP_MAX_NUM_CIS; i++)
-  {
-    if (GMAPAPP_Context.cis_src_handle[i] != 0xFFFFu)
-    {
-      CODEC_SendData(GMAPAPP_Context.cis_src_handle[i], 1, &aSrcBuff[0]+i);
-    }
-  }
+  APP_QueueSourceAudioFrame((uint16_t)Source_frame_size, 0u);
 }
 
 void GMAPAPP_AclConnected(uint16_t ConnHandle, uint8_t Peer_Address_Type, uint8_t Peer_Address[6], uint8_t role)
@@ -964,14 +975,7 @@ void GMAPAPP_AclConnected(uint16_t ConnHandle, uint8_t Peer_Address_Type, uint8_
     tBleStatus status;
     GMAPAPP_StopAdvertising();
     /* Start Advertising */
-    if (GMAPAPP_Context.CSIPRank > 0)
-    {
-      status = GMAPAPP_StartAdvertising(CAP_GENERAL_ANNOUNCEMENT, 0, GAP_APPEARANCE_EARBUD);
-    }
-    else
-    {
-      status = GMAPAPP_StartAdvertising(CAP_GENERAL_ANNOUNCEMENT, 0, GAP_APPEARANCE_HEADPHONES);
-    }
+    status = GMAPAPP_StartAdvertising(CAP_GENERAL_ANNOUNCEMENT, 0, GAP_APPEARANCE_HEADPHONES);
     LOG_INFO_APP("GMAPAPP_StartAdvertising() returns status 0x%02X\n",status);
     UNUSED(status);
   }
@@ -1230,14 +1234,7 @@ void GMAPAPP_LinkDisconnected(uint16_t Conn_Handle,uint8_t Reason)
     {
       GMAPAPP_StopAdvertising();
       /* Start Advertising */
-      if (GMAPAPP_Context.CSIPRank > 0)
-      {
-        status = GMAPAPP_StartAdvertising(CAP_GENERAL_ANNOUNCEMENT, 0, GAP_APPEARANCE_EARBUD);
-      }
-      else
-      {
-        status = GMAPAPP_StartAdvertising(CAP_GENERAL_ANNOUNCEMENT, 0, GAP_APPEARANCE_HEADPHONES);
-      }
+      status = GMAPAPP_StartAdvertising(CAP_GENERAL_ANNOUNCEMENT, 0, GAP_APPEARANCE_HEADPHONES);
       LOG_INFO_APP("GMAPAPP_StartAdvertising() returns status 0x%02X\n",status);
       Menu_SetWaitConnPage();
     }
@@ -1484,7 +1481,7 @@ void GMAPAPP_ClearDatabase(void)
  * LOCAL FUNCTIONS
  *
  *************************************************************/
-static tBleStatus CAPAPP_Init(Audio_Role_t AudioRole, uint8_t csip_config_id)
+static tBleStatus CAPAPP_Init(Audio_Role_t AudioRole)
 {
   tBleStatus status;
   Audio_Role_t audio_role = 0;
@@ -1500,7 +1497,7 @@ static tBleStatus CAPAPP_Init(Audio_Role_t AudioRole, uint8_t csip_config_id)
   uint8_t a_src_cap_id[MIN_NUM_BAP_SRC_CODEC_CAP] = BAP_MANDATORY_SRC_CODEC_CAP_LIST;
   uint8_t num_src_capabilities = 0;
 #endif /*(APP_NUM_SRC_PAC_RECORDS > 0u)*/
-  Audio_Location_t audio_locations = FRONT_LEFT;
+  Audio_Location_t audio_locations = STEREO_AUDIO_LOCATIONS;
 
   LOG_INFO_APP("CAPAPP_Init() with audio role 0x%02X\n", AudioRole);
 
@@ -1928,26 +1925,7 @@ static tBleStatus CAPAPP_Init(Audio_Role_t AudioRole, uint8_t csip_config_id)
 #endif /* (APP_NUM_SNK_PAC_RECORDS > 0u) */
 
 #if (APP_NUM_SNK_ASE >= 1)
-#if (APP_CSIP_ROLE_SET_MEMBER_SUPPORT == 0u)
-#if (APP_NUM_SNK_ASE == 1 && APP_MAX_CHANNEL_PER_SNK_ASE == 1)
-    audio_locations = MONO_AUDIO_LOCATIONS;
-#else /* (APP_NUM_SNK_ASE == 1 && APP_MAX_CHANNEL_PER_SNK_ASE == 1) */
     audio_locations = STEREO_AUDIO_LOCATIONS;
-#endif /* (APP_NUM_SNK_ASE == 1 && APP_MAX_CHANNEL_PER_SNK_ASE == 1) */
-#else /*(APP_CSIP_ROLE_SET_MEMBER_SUPPORT == 1u) */
-    if (csip_config_id == 0)
-    {
-#if (APP_NUM_SNK_ASE == 1 && APP_MAX_CHANNEL_PER_SNK_ASE == 1)
-      audio_locations = MONO_AUDIO_LOCATIONS;
-#else /* (APP_NUM_SNK_ASE == 1 && APP_MAX_CHANNEL_PER_SNK_ASE == 1) */
-      audio_locations = STEREO_AUDIO_LOCATIONS;
-#endif /* (APP_NUM_SNK_ASE == 1 && APP_MAX_CHANNEL_PER_SNK_ASE == 1) */
-    }
-    else
-    {
-      audio_locations = (1u << (csip_config_id - 1u));
-    }
-#endif /*(APP_CSIP_ROLE_SET_MEMBER_SUPPORT == 0u) */
     /*
      * Set the supported Audio Locations, which will be exposed
      * to remote device for reception of audio data
@@ -2039,26 +2017,7 @@ static tBleStatus CAPAPP_Init(Audio_Role_t AudioRole, uint8_t csip_config_id)
     }
 #endif /*(APP_NUM_SRC_PAC_RECORDS > 0u)*/
 #if (APP_NUM_SRC_ASE >= 1)
-#if (APP_CSIP_ROLE_SET_MEMBER_SUPPORT == 0u)
-#if (APP_NUM_SRC_ASE == 1 && APP_MAX_CHANNEL_PER_SRC_ASE == 1)
-    audio_locations = MONO_AUDIO_LOCATIONS;
-#else /* (APP_NUM_SRC_ASE == 1 && APP_MAX_CHANNEL_PER_SRC_ASE == 1) */
     audio_locations = STEREO_AUDIO_LOCATIONS;
-#endif /* (APP_NUM_SRC_ASE == 1 && APP_MAX_CHANNEL_PER_SRC_ASE == 1) */
-#else /*(APP_CSIP_ROLE_SET_MEMBER_SUPPORT == 1u) */
-    if (csip_config_id == 0)
-    {
-#if (APP_NUM_SRC_ASE == 1 && APP_MAX_CHANNEL_PER_SRC_ASE == 1)
-        audio_locations = MONO_AUDIO_LOCATIONS;
-#else /* (APP_NUM_SRC_ASE == 1 && APP_MAX_CHANNEL_PER_SRC_ASE == 1) */
-        audio_locations = STEREO_AUDIO_LOCATIONS;
-#endif /* (APP_NUM_SRC_ASE == 1 && APP_MAX_CHANNEL_PER_SRC_ASE == 1) */
-    }
-    else
-    {
-      audio_locations =  (1u << (csip_config_id - 1u));
-    }
-#endif /*(APP_CSIP_ROLE_SET_MEMBER_SUPPORT == 0u) */
     /*
      * Set the supported Audio Locations, which will be exposed
      * to remote device for reception of audio data
@@ -2127,19 +2086,8 @@ static tBleStatus CAPAPP_Init(Audio_Role_t AudioRole, uint8_t csip_config_id)
 #if ((APP_GMAP_ROLE & GMAP_ROLE_BROADCAST_GAME_RECEIVER) == GMAP_ROLE_BROADCAST_GAME_RECEIVER)
   if (GMAPAPP_Context.SnkAudioLocations == 0)
   {
-  /*Configure Audio Location for Broadcast Sink */
-#if (APP_CSIP_ROLE_SET_MEMBER_SUPPORT == 0u)
+    /* Configure Audio Location for Broadcast Sink */
     audio_locations = STEREO_AUDIO_LOCATIONS;
-#else /*(APP_CSIP_ROLE_SET_MEMBER_SUPPORT == 1u) */
-    if (csip_config_id == 0)
-    {
-      audio_locations = STEREO_AUDIO_LOCATIONS;
-    }
-    else
-    {
-      audio_locations = (1u << (csip_config_id - 1u));
-    }
-#endif /*(APP_CSIP_ROLE_SET_MEMBER_SUPPORT == 0u) */
     status = CAP_SetSnkAudioLocations(audio_locations);
     if (status == BLE_STATUS_SUCCESS)
     {
@@ -2264,7 +2212,7 @@ static tBleStatus GMAPAPP_GMAPInit(GMAP_Role_t Role)
 
       GMAPAPP_Context.aSnkCap[snk_record_i][13] = 0x02;
       GMAPAPP_Context.aSnkCap[snk_record_i][14] = CODEC_CAP_AUDIO_CHNL_COUNTS;
-      GMAPAPP_Context.aSnkCap[snk_record_i][15] = (APP_MAX_CHANNEL_PER_SRC_ASE | SUPPORTED_AUDIO_CHNL_COUNT_1);
+      GMAPAPP_Context.aSnkCap[snk_record_i][15] = (APP_MAX_CHANNEL_PER_SNK_ASE | SUPPORTED_AUDIO_CHNL_COUNT_1);
 
       GMAPAPP_Context.aSnkPACRecord[snk_record_i].Cap.pSpecificCap = &GMAPAPP_Context.aSnkCap[snk_record_i][0];
       GMAPAPP_Context.aSnkPACRecord[snk_record_i].Cap.SpecificCapLength = 16u;
@@ -2340,7 +2288,7 @@ static tBleStatus GMAPAPP_GMAPInit(GMAP_Role_t Role)
 
       GMAPAPP_Context.aSrcCap[src_record_i][13] = 0x02;
       GMAPAPP_Context.aSrcCap[src_record_i][14] = CODEC_CAP_AUDIO_CHNL_COUNTS;
-      GMAPAPP_Context.aSrcCap[src_record_i][15] = (APP_MAX_CHANNEL_PER_SNK_ASE | SUPPORTED_AUDIO_CHNL_COUNT_1);
+      GMAPAPP_Context.aSrcCap[src_record_i][15] = (APP_MAX_CHANNEL_PER_SRC_ASE | SUPPORTED_AUDIO_CHNL_COUNT_1);
 
       GMAPAPP_Context.aSrcPACRecord[src_record_i].Cap.pSpecificCap = &GMAPAPP_Context.aSrcCap[src_record_i][0];
       GMAPAPP_Context.aSrcPACRecord[src_record_i].Cap.SpecificCapLength = 16u;
@@ -2568,14 +2516,7 @@ static void GMAPAPP_CAPNotification(CAP_Notification_Evt_t *pNotification)
               {
                 GMAPAPP_StopAdvertising();
                 /* Start Advertising */
-                if (GMAPAPP_Context.CSIPRank > 0)
-                {
-                  status = GMAPAPP_StartAdvertising(CAP_GENERAL_ANNOUNCEMENT, 0, GAP_APPEARANCE_EARBUD);
-                }
-                else
-                {
-                  status = GMAPAPP_StartAdvertising(CAP_GENERAL_ANNOUNCEMENT, 0, GAP_APPEARANCE_HEADPHONES);
-                }
+                status = GMAPAPP_StartAdvertising(CAP_GENERAL_ANNOUNCEMENT, 0, GAP_APPEARANCE_HEADPHONES);
                 LOG_INFO_APP("GMAPAPP_StartAdvertising() returns status 0x%02X\n",status);
               }
             }
@@ -2817,14 +2758,7 @@ static void GMAPAPP_CAPNotification(CAP_Notification_Evt_t *pNotification)
           {
             GMAPAPP_StopAdvertising();
             /* Start Advertising */
-            if (GMAPAPP_Context.CSIPRank > 0)
-            {
-              status = GMAPAPP_StartAdvertising(CAP_GENERAL_ANNOUNCEMENT, 0, GAP_APPEARANCE_EARBUD);
-            }
-            else
-            {
-              status = GMAPAPP_StartAdvertising(CAP_GENERAL_ANNOUNCEMENT, 0, GAP_APPEARANCE_HEADPHONES);
-            }
+            status = GMAPAPP_StartAdvertising(CAP_GENERAL_ANNOUNCEMENT, 0, GAP_APPEARANCE_HEADPHONES);
             LOG_INFO_APP("GMAPAPP_StartAdvertising() returns status 0x%02X\n",status);
           }
 
@@ -4078,7 +4012,7 @@ static uint8_t APP_BroadcastSetupAudio(Audio_Role_t role)
                  sampling_freq,
                  frame_duration,
                  (uint8_t *)aSnkBuff,
-                 NULL);
+                 (role == AUDIO_ROLE_SOURCE) ? (uint8_t *)aSrcCaptureBuff : NULL);
 
     /* AUDIO_ROLE_SINK */
     direction = DATA_PATH_OUTPUT;
@@ -4358,14 +4292,7 @@ static void APP_ParseMetadataParams(APP_ASE_Info_t *pASE,
         {
           GMAPAPP_StopAdvertising();
           /* Start Advertising */
-          if (GMAPAPP_Context.CSIPRank > 0)
-          {
-            status = GMAPAPP_StartAdvertising(CAP_GENERAL_ANNOUNCEMENT, 0, GAP_APPEARANCE_EARBUD);
-          }
-          else
-          {
-            status = GMAPAPP_StartAdvertising(CAP_GENERAL_ANNOUNCEMENT, 0, GAP_APPEARANCE_HEADPHONES);
-          }
+          status = GMAPAPP_StartAdvertising(CAP_GENERAL_ANNOUNCEMENT, 0, GAP_APPEARANCE_HEADPHONES);
           LOG_INFO_APP("GMAPAPP_StartAdvertising() returns status 0x%02X\n",status);
         }
       }
@@ -4674,6 +4601,14 @@ static uint8_t APP_UnicastSetupAudioDataPath(uint16_t ACL_ConnHandle,
       num_chnls = APP_GetBitsAudioChnlAllocations(audio_chnls);
       LOG_INFO_APP("Number of Audio Channels %d \n",num_chnls);
     }
+    if (role == AUDIO_ROLE_SOURCE)
+    {
+      if (num_chnls > APP_MAX_CHANNEL_PER_SRC_ASE)
+      {
+        return BLE_STATUS_INVALID_PARAMS;
+      }
+      SrcChannelCount = (num_chnls == 0u) ? 1u : num_chnls;
+    }
     if (GMAPAPP_Context.audio_role_setup == 0x00)
     {
       Sampling_Freq_t target_frequency = frequency;
@@ -4742,7 +4677,7 @@ static uint8_t APP_UnicastSetupAudioDataPath(uint16_t ACL_ConnHandle,
       MX_AudioInit(role,target_frequency,
                    frame_duration,
                    (uint8_t *)aSnkBuff,
-                   (uint8_t *)aSrcBuff);
+                   (uint8_t *)aSrcCaptureBuff);
     }
     if (role == AUDIO_ROLE_SOURCE)
     {
@@ -4852,7 +4787,6 @@ static uint8_t APP_UnicastSetupAudioDataPath(uint16_t ACL_ConnHandle,
                  ACL_ConnHandle);
     status = BLE_STATUS_INVALID_PARAMS;
   }
-  UNUSED(num_chnls);
   return status;
 }
 
@@ -5013,74 +4947,6 @@ static void MICP_MetaEvt_Notification(MICP_Notification_Evt_t *pNotification)
   }
 }
 #endif /*(APP_MICP_ROLE_DEVICE_SUPPORT == 1u)*/
-
-#if (APP_CSIP_ROLE_SET_MEMBER_SUPPORT == 1u)
-tBleStatus CSIPAPP_RegisterCSIS(uint8_t instance_id,
-                                uint8_t SIRK_OOB,
-                                uint8_t SIRK_type,
-                                uint8_t* SIRK,
-                                uint8_t size,
-                                uint8_t rank)
-{
-
-  tBleStatus status;
-  uint8_t inst_id = instance_id;
-  CSIS_ServiceInit_t pInit = {0};
-  Audio_Location_t audio_locations;
-
-  pInit.SIRK_type = SIRK_type;
-  for (uint8_t i =0 ; i < 16 ; i++)
-  {
-    pInit.SIRK[i] = SIRK[i];
-  }
-  pInit.Size = size;
-  pInit.Rank = rank;
-  pInit.SIRK_OOB = SIRK_OOB;
-  status = CSIP_SET_MEMBER_RegisterServiceInstance(inst_id,&pInit);
-  LOG_INFO_APP("CSIP_SET_MEMBER_RegisterServiceInstance() of Instance ID %d in rank %d/%d returns status 0x%02X\n",
-               inst_id,
-               pInit.Rank,
-               pInit.Size,
-               status);
-  if (status == BLE_STATUS_SUCCESS)
-  {
-    GMAPAPP_Context.CSIPRank = rank;
-    status = CAP_RegisterCoordinatedSetMember(inst_id);
-    LOG_INFO_APP("CAP_RegisterCoordinatedSetMember() of Instance ID %d returns status 0x%02X\n",
-                 inst_id,
-                 status);
-    audio_locations =  (1u << (GMAPAPP_Context.CSIPRank - 1u));
-    if(GMAPAPP_Context.NumSnkASEs >= 1){
-      status = CAP_SetSnkAudioLocations(audio_locations);
-      if (status == BLE_STATUS_SUCCESS)
-      {
-        LOG_INFO_APP("Successfully set the Supported Sink Audio Locations 0x%08X\n",audio_locations);
-        GMAPAPP_Context.SnkAudioLocations = audio_locations;
-      }
-      else
-      {
-        LOG_INFO_APP("Failed to set the Supported Sink Audio Locations\n");
-        return status;
-      }
-    }
-    if(GMAPAPP_Context.NumSrcASEs >= 1){
-      status = CAP_SetSrcAudioLocations(audio_locations);
-      if (status == BLE_STATUS_SUCCESS)
-      {
-        LOG_INFO_APP("Successfully set the Supported Source Audio Locations 0x%08X\n",audio_locations);
-        GMAPAPP_Context.SrcAudioLocations = audio_locations;
-      }
-      else
-      {
-        LOG_INFO_APP("Failed to set the Supported Source Audio Locations\n");
-        return status;
-      }
-    }
-
-  }
-  return status;
-}
-#endif /*APP_CSIP_ROLE_SET_MEMBER_SUPPORT == 1u)*/
 
 static char Hex_To_Char(uint8_t Hex)
 {
