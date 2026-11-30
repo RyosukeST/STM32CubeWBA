@@ -714,10 +714,10 @@ static void Menu_StartStreamVoice(void)
 
   if (APP_GetNumActiveACLConnections() == 1)
   {
-    GMAPAPP_StartStream(LC3_QOS_32_2_gr,
+    GMAPAPP_StartStream(LC3_QOS_32_1_gr,
                         1,
                         AUDIO_CONTEXT_CONVERSATIONAL,
-                        LC3_QOS_32_2_gs,
+                        LC3_QOS_32_1_gs,
                         1,
                         AUDIO_CONTEXT_CONVERSATIONAL,
                         AUDIO_DRIVER_CONFIG_HEADSET);
