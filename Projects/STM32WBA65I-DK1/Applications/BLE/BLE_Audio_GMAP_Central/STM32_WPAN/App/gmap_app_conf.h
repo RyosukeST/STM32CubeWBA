@@ -102,8 +102,8 @@ extern "C" {
                                                                                  */
 #define APP_DELAY_SNK_MAX                       (APP_DELAY_SNK_MIN + 0u)        /* No extra buffering of audio data*/
 
-/*Preferred Controller Delay in us*/
-#define PREFFERED_CONTROLLER_DELAY              (20000u)
+/* Preferred Controller Delay in us; 0 selects the controller-reported minimum. */
+#define PREFFERED_CONTROLLER_DELAY              (0u)
 #define BROADCAST_PREFFERED_CONTROLLER_DELAY    (20000u)
 
 /**
