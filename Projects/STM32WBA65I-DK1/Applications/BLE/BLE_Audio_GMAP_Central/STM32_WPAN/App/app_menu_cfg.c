@@ -153,8 +153,6 @@ static void Menu_Local_Volume_Down(void);
 static void Menu_Local_Volume_Mute(void);
 static void Menu_Disconnect(void);
 static void Menu_SelectDevice(uint8_t id);
-static void Menu_StartStreamGameVoice(void);
-static void Menu_StartStreamGame(void);
 static void Menu_StartStreamVoice(void);
 static void Menu_StartStreamVoiceRec(void);
 static void Menu_StopStream(void);
@@ -193,8 +191,6 @@ void Menu_Config(void)
 #endif /* (APP_MICP_ROLE_CONTROLLER_SUPPORT == 1u) */
   Menu_Action_t entry_menu_disconnect_action = {MENU_ACTION_CALLBACK, &access_menu_icon, &Menu_Disconnect, 0, 0};
 
-  Menu_Action_t stream_start_game_voice_action = {MENU_ACTION_CALLBACK, &access_menu_icon, &Menu_StartStreamGameVoice, 0, 0};
-  Menu_Action_t stream_start_game_action = {MENU_ACTION_CALLBACK, &access_menu_icon, &Menu_StartStreamGame, 0, 0};
   Menu_Action_t stream_start_voice_action = {MENU_ACTION_CALLBACK, &access_menu_icon, &Menu_StartStreamVoice, 0, 0};
   Menu_Action_t stream_start_voice_rec_action = {MENU_ACTION_CALLBACK, &access_menu_icon, &Menu_StartStreamVoiceRec, 0, 0};
   Menu_Action_t stream_stop_action = {MENU_ACTION_CALLBACK, &access_menu_icon, &Menu_StopStream, 0, 0};
@@ -280,10 +276,8 @@ void Menu_Config(void)
 #endif /* (APP_MICP_ROLE_CONTROLLER_SUPPORT == 1u) */
   Menu_AddListEntry(p_control_menu, "Disconnect", entry_menu_disconnect_action);
 
-  Menu_AddListEntry(p_audio_stream_menu, "Game + Voice", stream_start_game_voice_action);
-  Menu_AddListEntry(p_audio_stream_menu, "Game", stream_start_game_action);
-  Menu_AddListEntry(p_audio_stream_menu, "Voice", stream_start_voice_action);
-  Menu_AddListEntry(p_audio_stream_menu, "Voice Rec", stream_start_voice_rec_action);
+  Menu_AddListEntry(p_audio_stream_menu, "32k_M_C<->P_7.5", stream_start_voice_action);
+  Menu_AddListEntry(p_audio_stream_menu, "48k_M_C<->P_10", stream_start_voice_rec_action);
   Menu_AddListEntry(p_audio_stream_menu, "Audio Stop", stream_stop_action);
 
   Menu_AddListEntry(p_config_menu, "Start Unicast", start_scanning_action);
@@ -674,38 +668,6 @@ static void Menu_SelectDevice(uint8_t id)
 }
 
 /**
- * @brief Start Game + Voice Stream Callback
- */
-static void Menu_StartStreamGameVoice(void)
-{
-  LOG_INFO_APP("[APP_MENU_CONF] Start Game + Voice Stream\n");
-
-  GMAPAPP_StartStream(LC3_QOS_32_2_gr,
-                      2,
-                      AUDIO_CONTEXT_GAME,
-                      LC3_QOS_16_2_gs, 
-                      1,
-                      AUDIO_CONTEXT_CONVERSATIONAL,
-                      AUDIO_DRIVER_CONFIG_LINEIN);
-}
-
-/**
- * @brief Start Game Stream Callback
- */
-static void Menu_StartStreamGame(void)
-{
-  LOG_INFO_APP("[APP_MENU_CONF] Start Game Stream\n");
-
-  GMAPAPP_StartStream(LC3_QOS_48_4_gr,
-                      2,
-                      AUDIO_CONTEXT_GAME,
-                      0,
-                      0,
-                      0,
-                      AUDIO_DRIVER_CONFIG_LINEIN);
-}
-
-/**
  * @brief Start Voice Stream Callback
  */
 static void Menu_StartStreamVoice(void)
@@ -741,10 +703,10 @@ static void Menu_StartStreamVoiceRec(void)
 {
   LOG_INFO_APP("[APP_MENU_CONF] Start Voice Record Stream\n");
 
-  GMAPAPP_StartStream(0,
-                      0,
-                      0,
-                      LC3_QOS_32_2_gs,
+  GMAPAPP_StartStream(LC3_QOS_48_2_gr,
+                      1,
+                      AUDIO_CONTEXT_CONVERSATIONAL,
+                      LC3_QOS_48_2_gs,
                       1,
                       AUDIO_CONTEXT_CONVERSATIONAL,
                       AUDIO_DRIVER_CONFIG_HEADSET);

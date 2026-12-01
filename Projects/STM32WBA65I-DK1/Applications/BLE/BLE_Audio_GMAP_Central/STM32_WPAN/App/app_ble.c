@@ -1540,7 +1540,10 @@ static void Ble_Hci_Gap_Gatt_Init(void)
   bleAppContext.bleSecurityParam.encryptionKeySizeMax  = CFG_ENCRYPTION_KEY_SIZE_MAX;
   bleAppContext.bleSecurityParam.bonding_mode          = CFG_BONDING_MODE;
   /* USER CODE BEGIN Ble_Hci_Gap_Gatt_Init_1 */
-
+  //// BLE Debug Mode
+  uint8_t BLE_DebugMode;
+  BLE_DebugMode = 1;
+  ret = aci_hal_write_config_data(CONFIG_DATA_SC_KEY_TYPE_OFFSET, 1, &BLE_DebugMode);
   /* USER CODE END Ble_Hci_Gap_Gatt_Init_1 */
 
   ret = aci_gap_set_authentication_requirement(bleAppContext.bleSecurityParam.bonding_mode,

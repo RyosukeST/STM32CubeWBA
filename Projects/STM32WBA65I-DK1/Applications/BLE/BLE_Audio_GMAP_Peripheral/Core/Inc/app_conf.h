@@ -224,7 +224,7 @@
  *   - 1 : Low power active, mode(s) selected with CFG_LPM_mode_SUPPORTED
  *   - 2 : In addition log and debug are disabled to reach lowest power figures.
  ******************************************************************************/
-#define CFG_LPM_LEVEL               (1U)
+#define CFG_LPM_LEVEL               (0U)
 
 #define CFG_LPM_STOP1_SUPPORTED     (1U)
 #define CFG_LPM_STOP2_SUPPORTED     (0U)
@@ -283,7 +283,7 @@ typedef enum
  * Enable or disable LOG over UART in the application.
  * Low power level(CFG_LPM_LEVEL) above 1 will disable LOG.
  */
-#define CFG_LOG_SUPPORTED           (0U)
+#define CFG_LOG_SUPPORTED           (1U)
 
 extern UART_HandleTypeDef           huart1;
 #define LOG_UART_HANDLER            huart1

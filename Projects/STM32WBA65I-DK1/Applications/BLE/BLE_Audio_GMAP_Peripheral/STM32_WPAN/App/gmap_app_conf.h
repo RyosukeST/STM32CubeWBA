@@ -147,7 +147,7 @@ extern "C" {
  * Broadcast and Connects Isochronous Stream
  */
 #define MAX_NUM_CIG                             (1u)    /* Maximum number of CIGes */
-#define MAX_NUM_CIS_PER_CIG                     (2u)    /* Maximum number of CISes per CIG */
+#define MAX_NUM_CIS_PER_CIG                     (1u)    /* Maximum number of CISes per CIG */
 #define MAX_NUM_BIG                             (1u)    /* Maximum number of BIGes */
 #define MAX_NUM_BIS_PER_BIG                     (2u)    /* Maximum number of BISes per BIG */
 #define APP_MAX_NUM_CIS                         (MAX_NUM_CIS_PER_CIG * MAX_NUM_CIG)
@@ -219,8 +219,8 @@ extern "C" {
  */
 #if (((APP_AUDIO_ROLE & AUDIO_ROLE_SINK) == AUDIO_ROLE_SINK) \
     && ((APP_GMAP_ROLE & GMAP_ROLE_UNICAST_GAME_TERMINAL) != 0))
-#define APP_NUM_SNK_ASE                         (2u)    /* Number of Sink ASEs to register */
-#define APP_MAX_CHANNEL_PER_SNK_ASE             (2u)    /* Maximum number of channels per Sink ASE */
+#define APP_NUM_SNK_ASE                         (1u)    /* Number of Sink ASEs to register */
+#define APP_MAX_CHANNEL_PER_SNK_ASE             (1u)    /* Maximum number of channels per Sink ASE */
 #else
 #define APP_NUM_SNK_ASE                         (0u)    /* Number of Sink ASEs to register */
 #define APP_MAX_CHANNEL_PER_SNK_ASE             (0u)    /* Maximum number of channels per Sink ASE */
@@ -228,7 +228,7 @@ extern "C" {
 
 #if ((APP_AUDIO_ROLE & AUDIO_ROLE_SOURCE) == AUDIO_ROLE_SOURCE)
 #define APP_NUM_SRC_ASE                         (1u)    /* Number of Source ASEs to register */
-#define APP_MAX_CHANNEL_PER_SRC_ASE             (2u)    /* Maximum number of channels per Source ASE */
+#define APP_MAX_CHANNEL_PER_SRC_ASE             (1u)    /* Maximum number of channels per Source ASE */
 #else
 #define APP_NUM_SRC_ASE                         (0u)    /* Number of Source ASEs to register */
 #define APP_MAX_CHANNEL_PER_SRC_ASE             (0u)    /* Maximum number of channels per Source ASE */

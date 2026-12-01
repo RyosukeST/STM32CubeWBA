@@ -115,7 +115,7 @@ extern "C" {
  * Broadcast and Connects Isochronous Stream
  */
 #define MAX_NUM_CIG                             (1u)    /* Maximum number of CIGes */
-#define MAX_NUM_CIS_PER_CIG                     (2u)    /* Maximum number of CISes per CIG */
+#define MAX_NUM_CIS_PER_CIG                     (1u)    /* Maximum number of CISes per CIG */
 #define MAX_NUM_BIG                             (1u)    /* Maximum number of BIGes */
 #define MAX_NUM_BIS_PER_BIG                     (2u)    /* Maximum number of BISes per BIG */
 #define APP_MAX_NUM_CIS                         (MAX_NUM_CIS_PER_CIG * MAX_NUM_CIG)
@@ -125,13 +125,13 @@ extern "C" {
  * Basic Audio Profile Settings
  */
 #if ((APP_AUDIO_ROLE & AUDIO_ROLE_SINK) == AUDIO_ROLE_SINK)
-#define MAX_NUM_UCL_SNK_ASE_PER_LINK            (2u)                    /* Maximum number of Sink Audio Stream Endpoints per Link supported by Unicast Client*/
+#define MAX_NUM_UCL_SNK_ASE_PER_LINK            (1u)                    /* Maximum number of Sink Audio Stream Endpoints per Link supported by Unicast Client*/
 #else
 #define MAX_NUM_UCL_SNK_ASE_PER_LINK            (0u)                    /* Maximum number of Sink Audio Stream Endpoints per Link supported by Unicast Client*/
 #endif /* ((APP_AUDIO_ROLE & AUDIO_ROLE_SINK) == AUDIO_ROLE_SINK) */
 
 #if ((APP_AUDIO_ROLE & AUDIO_ROLE_SOURCE) == AUDIO_ROLE_SOURCE)
-#define MAX_NUM_UCL_SRC_ASE_PER_LINK            (2u)                    /* Maximum number of Source Audio Stream Endpoints per Link supported by Unicast Client*/
+#define MAX_NUM_UCL_SRC_ASE_PER_LINK            (1u)                    /* Maximum number of Source Audio Stream Endpoints per Link supported by Unicast Client*/
 #else
 #define MAX_NUM_UCL_SRC_ASE_PER_LINK            (0u)                    /* Maximum number of Source Audio Stream Endpoints per Link supported by Unicast Client*/
 #endif /* ((APP_AUDIO_ROLE & AUDIO_ROLE_SOURCE) == AUDIO_ROLE_SOURCE) */

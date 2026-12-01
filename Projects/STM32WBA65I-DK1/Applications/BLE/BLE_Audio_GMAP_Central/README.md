@@ -44,7 +44,7 @@ In order to make the program work:
       - "Game + Voice": starts a bidirectionnal Audio Stream with 32KHz stereo as Sink and 16KHz mono as Source.
       - "Game": starts a unidirectional Audio Stream with 48KHz stereo as Sink.
       - "Voice": with a single connected Unicast Server, starts a bidirectional Audio Stream with 32KHz mono as Sink and Source using 7.5ms frame duration, one retransmission (two transmission attempts total), 8ms maximum transport latency, and 7.51ms presentation delay.
-      - "Voice Rec": starts a unidirectional Audio Stream with 32KHz stereo as Source.
+      - "Voice Rec": starts a bidirectional Audio Stream with 48KHz mono as Sink and Source, using 10ms frame duration, one retransmission (two transmission attempts total), 11ms maximum transport latency, and 10.01ms presentation delay.
       - "Audio Stop": stops the current stream.
     - __Select Remote Volume__: Access a panel where the volume of the remote device can be adjusted using the VCP as VCP Controller role (Volume Up / Volume Down / Mute).
     - __Select Local Volume Control__: Access a panel where the local volume can be adjusted (Volume Up / Volume Down / Mute).
