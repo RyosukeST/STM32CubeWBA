@@ -358,6 +358,13 @@ uint8_t BLECB_SetupIsoDataPath( uint16_t conn_handle,
     codec_param.codec_conf_len = CodecConfigurationLength;
     memcpy(&codec_param.codec_conf, CodecConfiguration, CodecConfigurationLength);
 
+    /* for RAW_DAta */  ////
+    if (DataPathID == DATA_PATH_FRAME_CIRC_BUF)
+    {
+      codec_param.codec_conf_len = 0;
+    }
+    /* end for RAW Data */      ////
+
     LOG_INFO_APP("==>> CODEC Setup ISO Data Path\n   > cis_conn_handle 0x%04X\n   > direction %d\n   > path ID %d\n",
                  conn_handle,
                  DataPathDirection,
